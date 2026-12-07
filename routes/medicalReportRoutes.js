@@ -2,30 +2,41 @@
 const express = require("express");
 const multer = require("multer");
 
-const { extractReport } = require("../controllers/medicalReportController");
+const {
+  extractReport,
+  getReports,
+  getReportById,
+} = require("../controllers/medicalReportController");
+
+// Replace this import with your existing authentication middleware
+const authenticate = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
 const upload = multer({
   storage: multer.memoryStorage(),
+
   limits: {
     fileSize: 15 * 1024 * 1024,
   },
-  fileFilter: (req, file, cb) => {
-    const allowedTypes = [
-      "application/pdf",
-      "image/jpeg",
-      "image/png",
-    ];
 
-    if (allowedTypes.includes(file.mimetype)) {
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === "application/pdf") {
       cb(null, true);
     } else {
-      cb(new Error("Only PDF, JPG and PNG files are allowed."));
+      cb(new Error("Only PDF files are allowed."));
     }
   },
 });
 
-router.post("/extract", upload.single("file"), extractReport);
+router.post(
+  "/upload",
+  authenticate,
+  upload.single("file"),
+  extractReport
+);
+
+router.get("/", authenticate, getReports);
+router.get("/:id", authenticate, getReportById);
 
 module.exports = router;
