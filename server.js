@@ -6,7 +6,7 @@ const connectDB = require("./config/db");
 
 const authRoutes = require("./routes/authRoutes");
 const medicalReportRoutes = require("./routes/medicalReportRoutes");
-
+const adminRoutes = require("./routes/adminRoutes");
 const app = express();
 
 // Middleware
@@ -19,7 +19,7 @@ app.use(express.json());
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/medical-reports", medicalReportRoutes);
-
+app.use("/api/admin", adminRoutes);
 // Health check
 app.get("/", (req, res) => {
   res.json({

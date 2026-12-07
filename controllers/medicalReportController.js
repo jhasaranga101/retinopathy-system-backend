@@ -434,26 +434,8 @@ const reviewMedicalReport = async (req, res) => {
   }
 };
 
-export const getMedicalReportTimeline = async (req, res) => {
-  try {
-    const reports = await MedicalReport.find({
-      patientId: req.user.id
-    }).sort({
-      reportDate: -1
-    });
 
-    res.status(200).json({
-      success: true,
-      reports
-    });
 
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message
-    });
-  }
-};
 
 
 // ======================================
@@ -466,5 +448,5 @@ module.exports = {
   getPendingMedicalReports,
   getReportById,
   reviewMedicalReport,
-  getMedicalReportTimeline,
+ 
 };
