@@ -1,0 +1,32 @@
+{
+  "name": "retinopathy-system",
+  "version": "1.0.0",
+  "description": "AI integrated system for diabetic retinopathy",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server.js",
+     "create-admin": "node scripts/createAdmin.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jhasaranga101/retinopathy-system.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/jhasaranga101/retinopathy-system/issues"
+  },
+  "homepage": "https://github.com/jhasaranga101/retinopathy-system#readme",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.2"
+  }
+}
