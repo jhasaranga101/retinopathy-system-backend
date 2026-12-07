@@ -1,3 +1,4 @@
+
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
@@ -34,11 +35,17 @@ const userSchema = new mongoose.Schema(
       trim: true
     },
 
+    // Admin assigns a doctor to a patient
+    assignedDoctor: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      default: null
+    },
+
     isActive: {
       type: Boolean,
       default: true
     }
-
   },
   {
     timestamps: true
