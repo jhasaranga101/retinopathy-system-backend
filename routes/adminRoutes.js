@@ -8,6 +8,8 @@ const authorizeRoles = require("../middleware/roleMiddleware");
 const {
   getAllPatients,
   getAllDoctors,
+  getAllStaff,
+  setStaffActiveStatus,
   assignDoctor,
   verifyPatient
 } = require("../controllers/adminController");
@@ -24,6 +26,12 @@ router.patch("/patients/:patientId/verify", verifyPatient);
 
 // View available doctors
 router.get("/doctors", getAllDoctors);
+
+// View doctor and technician staff records
+router.get("/staff", getAllStaff);
+
+// Activate or deactivate a doctor or technician account
+router.patch("/staff/:staffId/status", setStaffActiveStatus);
 
 // Assign or change patient's doctor
 router.put("/assign-doctor", assignDoctor);

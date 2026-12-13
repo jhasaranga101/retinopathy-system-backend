@@ -121,6 +121,73 @@ exports.getAllDoctors = async (req, res) => {
   }
 };
 
+// GET ALL STAFF MEMBERS
+exports.getAllStaff = async (req, res) => {
+  try {
+    const staff = await User.find({
+      role: { $in: ["DOCTOR", "TECHNICIAN"] }
+    })
+      .select("fullName email phone employeeId medicalLicenseNumber department role isActive createdAt")
+      .sort({ role: 1, fullName: 1 });
+
+    res.status(200).json({
+      success: true,
+      count: staff.length,
+      staff
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      message: error.message
+    });
+  }
+};
+
+exports.setStaffActiveStatus = async (req, res) => {
+  try {
+    const { staffId } = req.params;
+    const { isActive } = req.body;
+
+    if (!mongoose.Types.ObjectId.isValid(staffId)) {
+      return res.status(400).json({ success: false, message: "Invalid staff ID" });
+    }
+    if (typeof isActive !== "boolean") {
+      return res.status(400).json({
+        success: false,
+        message: "isActive must be true or false"
+      });
+    }
+
+    const staff = await User.findOneAndUpdate(
+      {
+        _id: staffId,
+        role: { $in: ["DOCTOR", "TECHNICIAN"] }
+      },
+      { $set: { isActive } },
+      { new: true, runValidators: true }
+    ).select("fullName email phone employeeId medicalLicenseNumber department role isActive");
+
+    if (!staff) {
+      return res.status(404).json({
+        success: false,
+        message: "Staff member not found"
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: `Staff account ${isActive ? "activated" : "deactivated"} successfully`,
+      staff
+    });
+  } catch (error) {
+    console.error("Staff account status update failed:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to update staff account status"
+    });
+  }
+};
+
 
 // ASSIGN DOCTOR TO PATIENT
 exports.assignDoctor = async (req, res) => {
