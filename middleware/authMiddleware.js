@@ -20,7 +20,11 @@ const authMiddleware = async (req, res, next) => {
 
     const user = await User.findById(decoded.id);
 
-    if (!user || !user.isActive) {
+    if (
+      !user ||
+      !user.isActive ||
+      (user.role === "PATIENT" && user.accountStatus !== "VERIFIED")
+    ) {
       return res.status(401).json({
         message: "Invalid or inactive account"
       });

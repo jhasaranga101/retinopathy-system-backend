@@ -8,7 +8,7 @@ exports.getAllPatients = async (req, res) => {
     const patients = await User.find({
       role: "PATIENT"
     })
-      .select("fullName email phone isActive assignedDoctor")
+      .select("fullName email phone isActive assignedDoctor dateOfBirth address sex nic accountStatus verifiedAt createdAt")
       .populate("assignedDoctor", "fullName email")
       .sort({ createdAt: -1 });
 
@@ -22,6 +22,76 @@ exports.getAllPatients = async (req, res) => {
     res.status(500).json({
       success: false,
       message: error.message
+    });
+  }
+};
+
+exports.verifyPatient = async (req, res) => {
+  try {
+    const { patientId } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(patientId)) {
+      return res.status(400).json({ success: false, message: "Invalid patient ID" });
+    }
+
+    const existingPatient = await User.findOne({
+      _id: patientId,
+      role: "PATIENT"
+    }).select("nic accountStatus");
+    if (!existingPatient) {
+      return res.status(404).json({ success: false, message: "Patient not found" });
+    }
+    if (existingPatient.accountStatus === "VERIFIED") {
+      return res.status(409).json({
+        success: false,
+        message: "Patient account has already been verified"
+      });
+    }
+    if (!/^(?:\d{9}[VX]|\d{12})$/.test(existingPatient.nic || "")) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid NIC must be on file before verifying this account"
+      });
+    }
+
+    const patient = await User.findOneAndUpdate(
+      {
+        _id: patientId,
+        role: "PATIENT",
+        nic: existingPatient.nic,
+        $or: [
+          { accountStatus: "PENDING" },
+          { accountStatus: { $exists: false } }
+        ]
+      },
+      {
+        $set: {
+          accountStatus: "VERIFIED",
+          isActive: true,
+          verifiedBy: req.user.id,
+          verifiedAt: new Date(),
+          rejectionReason: null
+        }
+      },
+      { new: true, runValidators: true }
+    ).select("fullName email phone dateOfBirth address sex nic accountStatus isActive verifiedAt");
+
+    if (!patient) {
+      return res.status(409).json({
+        success: false,
+        message: "Patient account status changed. Refresh the list before continuing."
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Patient account verified successfully",
+      patient
+    });
+  } catch (error) {
+    console.error("Patient account verification failed:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to verify patient account"
     });
   }
 };

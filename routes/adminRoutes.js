@@ -8,7 +8,8 @@ const authorizeRoles = require("../middleware/roleMiddleware");
 const {
   getAllPatients,
   getAllDoctors,
-  assignDoctor
+  assignDoctor,
+  verifyPatient
 } = require("../controllers/adminController");
 
 // All routes require ADMIN authentication
@@ -17,6 +18,9 @@ router.use(authorizeRoles("ADMIN"));
 
 // View all registered patients
 router.get("/patients", getAllPatients);
+
+// Verify patient identity against the submitted NIC
+router.patch("/patients/:patientId/verify", verifyPatient);
 
 // View available doctors
 router.get("/doctors", getAllDoctors);
