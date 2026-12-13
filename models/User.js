@@ -32,6 +32,39 @@ const userSchema = new mongoose.Schema(
         return this.role === "PATIENT" && this.isNew;
       }
     },
+    employeeId: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      unique: true,
+      sparse: true,
+      required: function () {
+        return this.role === "DOCTOR" || this.role === "TECHNICIAN";
+      }
+    },
+    medicalLicenseNumber: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      unique: true,
+      sparse: true,
+      required: function () {
+        return this.role === "DOCTOR" || this.role === "TECHNICIAN";
+      }
+    },
+    department: {
+      type: String,
+      trim: true,
+      enum: [
+        "Ophthalmology",
+        "Vitreoretinal Unit",
+        "Medical Retina",
+        "Retinal Imaging Unit"
+      ],
+      required: function () {
+        return this.role === "DOCTOR" || this.role === "TECHNICIAN";
+      }
+    },
     dateOfBirth: {
       type: Date,
       required: function () {

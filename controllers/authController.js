@@ -21,6 +21,10 @@ const userResponse = (user) => ({
   email: user.email,
   role: user.role,
   phone: user.phone,
+  mobileNumber: user.phone,
+  employeeId: user.employeeId,
+  medicalLicenseNumber: user.medicalLicenseNumber,
+  department: user.department,
   isActive: user.isActive,
   dateOfBirth: user.dateOfBirth,
   address: user.address,
@@ -312,34 +316,103 @@ exports.uploadPatientProfilePicture = async (req, res) => {
 
 exports.createStaff = async (req, res) => {
   try {
-    const { fullName, email, password, phone, role } = req.body;
-    if (!fullName || !email || !password || !role) {
+    const {
+      fullName,
+      email,
+      password,
+      phone,
+      mobileNumber,
+      role,
+      employeeId,
+      medicalLicenseNumber,
+      department
+    } = req.body;
+    const mobile = typeof mobileNumber === "string" ? mobileNumber : phone;
+
+    if (
+      !fullName ||
+      !email ||
+      !password ||
+      !role ||
+      !employeeId ||
+      !medicalLicenseNumber ||
+      !department ||
+      !mobile
+    ) {
       return res.status(400).json({ message: "Please provide all required fields" });
+    }
+    if (typeof fullName !== "string" || !fullName.trim() || fullName.trim().length > 120) {
+      return res.status(400).json({ message: "Please provide a valid full name" });
     }
     if (!["DOCTOR", "TECHNICIAN"].includes(role)) {
       return res.status(400).json({
         message: "Only DOCTOR or TECHNICIAN accounts can be created here"
       });
     }
-    if (password.length < 8) {
+    if (typeof password !== "string" || password.length < 8) {
       return res.status(400).json({
         message: "Password must contain at least 8 characters"
       });
     }
 
     const normalizedEmail = email.trim().toLowerCase();
-    const existingUser = await User.findOne({ email: normalizedEmail });
-    if (existingUser) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ message: "Please provide a valid email address" });
+    }
+    if (!/^\+?[\d\s()-]{7,20}$/.test(mobile.trim())) {
+      return res.status(400).json({ message: "Please provide a valid mobile number" });
+    }
+    if (typeof employeeId !== "string" || !employeeId.trim() || employeeId.trim().length > 50) {
+      return res.status(400).json({ message: "Please provide a valid employee ID" });
+    }
+    if (
+      typeof medicalLicenseNumber !== "string" ||
+      !medicalLicenseNumber.trim() ||
+      medicalLicenseNumber.trim().length > 100
+    ) {
+      return res.status(400).json({ message: "Please provide a valid medical license number" });
+    }
+    if (
+      typeof department !== "string" ||
+      ![
+        "Ophthalmology",
+        "Vitreoretinal Unit",
+        "Medical Retina",
+        "Retinal Imaging Unit"
+      ].includes(department)
+    ) {
+      return res.status(400).json({ message: "Please select a valid department" });
+    }
+
+    const normalizedEmployeeId = employeeId.trim().toUpperCase();
+    const normalizedLicenseNumber = medicalLicenseNumber.trim().toUpperCase();
+    const existingUser = await User.findOne({
+      $or: [
+        { email: normalizedEmail },
+        { employeeId: normalizedEmployeeId },
+        { medicalLicenseNumber: normalizedLicenseNumber }
+      ]
+    });
+    if (existingUser?.email === normalizedEmail) {
       return res.status(409).json({ message: "Email already registered" });
+    }
+    if (existingUser?.employeeId === normalizedEmployeeId) {
+      return res.status(409).json({ message: "Employee ID already registered" });
+    }
+    if (existingUser?.medicalLicenseNumber === normalizedLicenseNumber) {
+      return res.status(409).json({ message: "Medical license number already registered" });
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
     const user = await User.create({
-      fullName,
+      fullName: fullName.trim(),
       email: normalizedEmail,
       password: hashedPassword,
-      phone,
-      role
+      phone: mobile.trim(),
+      role,
+      employeeId: normalizedEmployeeId,
+      medicalLicenseNumber: normalizedLicenseNumber,
+      department: department.trim()
     });
 
     return res.status(201).json({
@@ -348,6 +421,12 @@ exports.createStaff = async (req, res) => {
     });
   } catch (error) {
     if (error.code === 11000) {
+      if (error.keyPattern?.employeeId) {
+        return res.status(409).json({ message: "Employee ID already registered" });
+      }
+      if (error.keyPattern?.medicalLicenseNumber) {
+        return res.status(409).json({ message: "Medical license number already registered" });
+      }
       return res.status(409).json({ message: "Email already registered" });
     }
 
