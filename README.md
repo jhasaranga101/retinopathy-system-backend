@@ -7,6 +7,9 @@ Patient registration (`POST /api/auth/register`) requires a full name, date of b
 address, sex, NIC, email, password, and mobile number. NIC values are normalized to
 uppercase and protected by a unique sparse database index, so a NIC can only be
 registered once. Sri Lankan NIC formats (9 digits plus V/X or 12 digits) are accepted.
+Each patient also receives a unique sequential code in the `PAT-000001` format.
+Existing patients receive a code the first time an administrator or their assigned
+doctor loads the patient list.
 
 New patient accounts are created as `PENDING` and inactive. They cannot sign in or
 use authenticated routes until an administrator checks the submitted NIC and verifies

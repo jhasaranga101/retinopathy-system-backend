@@ -95,6 +95,11 @@ const userSchema = new mongoose.Schema(
         return this.role === "PATIENT" && this.isNew;
       }
     },
+    patientCode: {
+      type: String,
+      unique: true,
+      sparse: true
+    },
     profilePicture: {
       publicId: {
         type: String,

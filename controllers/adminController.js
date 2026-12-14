@@ -1,14 +1,19 @@
 
 const User = require("../models/User");
 const mongoose = require("mongoose");
+const { ensurePatientCodes } = require("../services/patientCodeService");
 
 // GET ALL PATIENTS
 exports.getAllPatients = async (req, res) => {
   try {
-    const patients = await User.find({
+    const patientQuery = {
       role: "PATIENT"
-    })
-      .select("fullName email phone isActive assignedDoctor dateOfBirth address sex nic accountStatus verifiedAt createdAt")
+    };
+
+    await ensurePatientCodes(patientQuery);
+
+    const patients = await User.find(patientQuery)
+      .select("patientCode fullName email phone isActive assignedDoctor dateOfBirth address sex nic accountStatus verifiedAt createdAt")
       .populate("assignedDoctor", "fullName email")
       .sort({ createdAt: -1 });
 

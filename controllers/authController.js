@@ -2,6 +2,7 @@ const User = require("../models/User");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const cloudinary = require("../config/cloudinary");
+const { getNextPatientCode } = require("../services/patientCodeService");
 
 const generateToken = (user) =>
   jwt.sign(
@@ -30,6 +31,7 @@ const userResponse = (user) => ({
   address: user.address,
   sex: user.sex,
   nic: user.nic,
+  patientCode: user.patientCode,
   accountStatus: user.accountStatus,
   profilePicture: user.profilePicture,
   rejectionReason: user.rejectionReason
@@ -114,6 +116,7 @@ exports.register = async (req, res) => {
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
+    const patientCode = await getNextPatientCode();
     const user = await User.create({
       fullName: fullName.trim(),
       email: normalizedEmail,
@@ -123,6 +126,7 @@ exports.register = async (req, res) => {
       address: address.trim(),
       sex,
       nic: normalizedNic,
+      patientCode,
       role: "PATIENT",
       accountStatus: "PENDING",
       isActive: false
@@ -134,8 +138,12 @@ exports.register = async (req, res) => {
     });
   } catch (error) {
     if (error.code === 11000) {
-      const field = error.keyPattern?.nic ? "NIC" : "Email";
-      return res.status(409).json({ message: `${field} already registered` });
+      if (error.keyPattern?.nic) {
+        return res.status(409).json({ message: "NIC already registered" });
+      }
+      if (error.keyPattern?.email) {
+        return res.status(409).json({ message: "Email already registered" });
+      }
     }
 
     console.error("Patient registration failed:", error);
